@@ -1,0 +1,310 @@
+{
+  "build": "CAMS-Test",
+  "console": "[PASS] GUI-01 Application launches to login screen; navigation locked\n[PASS] GUI-02 Default admin (admin/pswd) logs in\n[FAIL] GUI-03 Add Asset dialog provides funding, warranty, quantity, picture and location fields\n[PASS] GUI-04 Add a complete, valid asset\n[FAIL] GUI-05 Newly added asset is held as 'Pending' for audit\nAsset ID is required.\n[FAIL] GUI-06 Saving an asset with no Asset ID (tag) shows an error to the user\nError creating asset: UNIQUE constraint failed: Asset.ASSET_ID\n[FAIL] GUI-07 Duplicate Asset ID produces a clear on-screen error (release notes)\n[FAIL] GUI-08 Pre-insert audit warns about a possible duplicate (same serial, brand+model)\nCost must be a number.\n[FAIL] GUI-09 Invalid cost ('abc') and quantity (-4) are rejected with an on-screen message\n[FAIL] GUI-10 Asset added without touching Quantity gets a sensible quantity\n[PASS] GUI-11 Edit Asset only changes what the user changed (picture added; then no-change save)\n[FAIL] GUI-12 Change location via Edit Asset\n[FAIL] GUI-13 Inventory preview offers Change Image / Remove Image buttons (release notes)\n[FAIL] GUI-14 Maintenance entry for a tagged asset\n[FAIL] GUI-15 An asset still Pending audit cannot be checked out\n[FAIL] GUI-16 Quantity never goes negative on check-out\n[FAIL] GUI-17 Inventory Report shows and filters by funding source, warranty and quantity\n[FAIL] GUI-18 Audit Log shows recorded actions and can be filtered by action\n[FAIL] GUI-19 Standard user cannot approve assets, manage users, or delete assets\n[FAIL] GUI-20 Admin reviews and approves a pending asset\n[FAIL] GUI-23 After viewing an asset's picture, Clear / Search / Save keep working (release notes: fixed)\n[FAIL] GUI-21 After lock-out an attacker cannot reset the admin password\n[FAIL] GUI-22 The only admin cannot delete their own account (and delete asks to confirm)\n",
+  "popups": [],
+  "results": [
+    {
+      "id": "GUI-01",
+      "requirement": "General",
+      "title": "Application launches to login screen; navigation locked",
+      "steps": "Run main.py",
+      "expected": "Login screen shown, sidebar buttons disabled",
+      "actual": "View=LoginView, Inventory button=disabled",
+      "result": "PASS",
+      "severity": null,
+      "screenshots": [
+        "testing/screenshots/CAMS-Test/GUI-01_login_screen.png"
+      ]
+    },
+    {
+      "id": "GUI-02",
+      "requirement": "General",
+      "title": "Default admin (admin/pswd) logs in",
+      "steps": "Enter admin / pswd, click Log In",
+      "expected": "Inventory screen opens",
+      "actual": "View=InventoryView; console startup output: '[PASS] GUI-01 Application launches to login screen; navigation locked\\n'",
+      "result": "PASS",
+      "severity": null,
+      "screenshots": [
+        "testing/screenshots/CAMS-Test/GUI-02_inventory_after_login.png"
+      ]
+    },
+    {
+      "id": "GUI-03",
+      "requirement": "R1,R2,R3,R5,R7",
+      "title": "Add Asset dialog provides funding, warranty, quantity, picture and location fields",
+      "steps": "Inventory > Add Asset",
+      "expected": "All requirement fields present; Quantity defaults to blank or 1",
+      "actual": "Fields: ['Asset ID', 'Description', 'Brand', 'Model', 'Serial', 'Purchase Date', 'Cost', 'Site', 'Location', 'Department', 'Category', 'Image path / URL']. Missing: ['Funding Source', 'Warranty Info', 'Quantity']. Quantity pre-filled with None",
+      "result": "FAIL",
+      "severity": "High",
+      "screenshots": [
+        "testing/screenshots/CAMS-Test/GUI-03_add_asset_dialog.png"
+      ]
+    },
+    {
+      "id": "GUI-04",
+      "requirement": "R1,R5,R7",
+      "title": "Add a complete, valid asset",
+      "steps": "Fill every field (Quantity 3), click Save",
+      "expected": "Asset saved with all values; appears in table",
+      "actual": "DB row: {'ASSET_ID': 'GUI-100', 'DESCRIPTION': 'Projector', 'BRAND': 'Epson', 'MODEL': 'X1', 'SERIAL': 'EPS-1', 'PURCHASE_DATE': '2026-02-01', 'COST': 650.0, 'SITE_NAME': 'Main', 'LOCATION_NAME': 'Room 101', 'DEPT_NAME': 'IT', 'CATEGORY_NAME': 'AV', 'IMAGE_PATH': None, 'AVAILABLE': 1}",
+      "result": "PASS",
+      "severity": null,
+      "screenshots": [
+        "testing/screenshots/CAMS-Test/GUI-04a_add_asset_filled.png",
+        "testing/screenshots/CAMS-Test/GUI-04b_inventory_after_add.png"
+      ]
+    },
+    {
+      "id": "GUI-05",
+      "requirement": "R6",
+      "title": "Newly added asset is held as 'Pending' for audit",
+      "steps": "After GUI-04 look at the Approval Status column",
+      "expected": "Status = Pending",
+      "actual": "Table row: {'ASSET_ID': 'GUI-100', 'DESCRIPTION': 'Projector', 'BRAND': 'Epson', 'MODEL': 'X1', 'SITE_NAME': 'Main', 'LOCATION_NAME': 'Room 101', 'DEPT_NAME': 'IT', 'CATEGORY_NAME': 'AV', 'AVAILABLE': 'Yes'}",
+      "result": "FAIL",
+      "severity": "High",
+      "screenshots": []
+    },
+    {
+      "id": "GUI-06",
+      "requirement": "R4,R6",
+      "title": "Saving an asset with no Asset ID (tag) shows an error to the user",
+      "steps": "Add Asset, leave Asset ID blank, click Save",
+      "expected": "On-screen message 'Asset ID is required'",
+      "actual": "Dialog still open=1; on-screen messages=[]; message only printed to console: 'Asset ID is required.'",
+      "result": "FAIL",
+      "severity": "Medium",
+      "screenshots": [
+        "testing/screenshots/CAMS-Test/GUI-06_blank_asset_id.png"
+      ]
+    },
+    {
+      "id": "GUI-07",
+      "requirement": "R6",
+      "title": "Duplicate Asset ID produces a clear on-screen error (release notes)",
+      "steps": "Add Asset with existing ID GUI-100, Save",
+      "expected": "Pop-up: Asset ID already exists",
+      "actual": "Pop-ups shown: []; console: 'Error creating asset: UNIQUE constraint failed: Asset.ASSET_ID'; dialog left open with no message",
+      "result": "FAIL",
+      "severity": "Medium",
+      "screenshots": [
+        "testing/screenshots/CAMS-Test/GUI-07_duplicate_asset_id.png"
+      ]
+    },
+    {
+      "id": "GUI-08",
+      "requirement": "R6",
+      "title": "Pre-insert audit warns about a possible duplicate (same serial, brand+model)",
+      "steps": "Add GUI-101 with serial 'eps-1' (same as GUI-100, different case)",
+      "expected": "Warning listing GUI-100, user must confirm",
+      "actual": "Warnings: none; asset saved silently: True",
+      "result": "FAIL",
+      "severity": "High",
+      "screenshots": [
+        "testing/screenshots/CAMS-Test/GUI-08_duplicate_serial.png"
+      ]
+    },
+    {
+      "id": "GUI-09",
+      "requirement": "R6,R7",
+      "title": "Invalid cost ('abc') and quantity (-4) are rejected with an on-screen message",
+      "steps": "Add Asset: Cost=abc, Quantity=-4, Save; then fix Cost only and Save",
+      "expected": "Both rejected with visible messages",
+      "actual": "Cost error only on console: 'Cost must be a number.'; after fixing cost the asset was saved as {'ASSET_ID': 'GUI-102', 'DESCRIPTION': None, 'BRAND': None, 'MODEL': None, 'SERIAL': 'Q-1', 'PURCHASE_DATE': None, 'COST': 10.0, 'SITE_NAME': None, 'LOCATION_NAME': None, 'DEPT_NAME': None, 'CATEGORY_NAME': None, 'IMAGE_PATH': None, 'AVAILABLE': 1}",
+      "result": "FAIL",
+      "severity": "High",
+      "screenshots": [
+        "testing/screenshots/CAMS-Test/GUI-09a_invalid_cost.png",
+        "testing/screenshots/CAMS-Test/GUI-09b_negative_quantity_saved.png"
+      ]
+    },
+    {
+      "id": "GUI-10",
+      "requirement": "R7",
+      "title": "Asset added without touching Quantity gets a sensible quantity",
+      "steps": "Add Asset, leave Quantity as pre-filled, Save",
+      "expected": "Quantity 1 (or blank = untracked)",
+      "actual": "NOT IMPLEMENTED: no Quantity field in this build",
+      "result": "FAIL",
+      "severity": "High",
+      "screenshots": [
+        "testing/screenshots/CAMS-Test/GUI-10_default_quantity.png"
+      ]
+    },
+    {
+      "id": "GUI-11",
+      "requirement": "R2,R7",
+      "title": "Edit Asset only changes what the user changed (picture added; then no-change save)",
+      "steps": "GUI-100 (Quantity 3, no picture) > Edit > Browse picture > Save; then Edit > Save Changes",
+      "expected": "Edit 1: only IMAGE_PATH changes. Edit 2: nothing changes",
+      "actual": "Edit 1 wrong fields (expected, actual): none. Edit 2 changed fields (before, after): none",
+      "result": "PASS",
+      "severity": null,
+      "screenshots": [
+        "testing/screenshots/CAMS-Test/GUI-11a_after_adding_picture.png",
+        "testing/screenshots/CAMS-Test/GUI-11b_edit_dialog_prefilled.png",
+        "testing/screenshots/CAMS-Test/GUI-11c_after_save_no_changes.png"
+      ]
+    },
+    {
+      "id": "GUI-12",
+      "requirement": "-",
+      "title": "Change location via Edit Asset",
+      "steps": "",
+      "expected": "Test runs to completion",
+      "actual": "BLOCKED - the application itself raised TclError: image \"pyimage2\" doesn't exist while refreshing the inventory table (picture-preview defect, see GUI-23). Action could not be completed.",
+      "result": "FAIL",
+      "severity": "High",
+      "screenshots": [
+        "testing/screenshots/CAMS-Test/GUI-12_blocked.png"
+      ]
+    },
+    {
+      "id": "GUI-13",
+      "requirement": "R2",
+      "title": "Inventory preview offers Change Image / Remove Image buttons (release notes)",
+      "steps": "Select an asset with a picture",
+      "expected": "Buttons visible under preview",
+      "actual": "Buttons found: {'Change Image': False, 'Remove Image': False}",
+      "result": "FAIL",
+      "severity": "Medium",
+      "screenshots": [
+        "testing/screenshots/CAMS-Test/GUI-13_image_controls.png"
+      ]
+    },
+    {
+      "id": "GUI-14",
+      "requirement": "-",
+      "title": "Maintenance entry for a tagged asset",
+      "steps": "",
+      "expected": "Test runs to completion",
+      "actual": "BLOCKED - the application itself raised TclError: image \"pyimage2\" doesn't exist while refreshing the inventory table (picture-preview defect, see GUI-23). Action could not be completed.",
+      "result": "FAIL",
+      "severity": "High",
+      "screenshots": [
+        "testing/screenshots/CAMS-Test/GUI-14_blocked.png"
+      ]
+    },
+    {
+      "id": "GUI-15",
+      "requirement": "R6",
+      "title": "An asset still Pending audit cannot be checked out",
+      "steps": "Check In/Out > Check Out GUI-100 (Pending) with due date 2001-01-01",
+      "expected": "Rejected: asset not approved (and past due date rejected)",
+      "actual": "Available list: ['GUI-100', 'GUI-101', 'GUI-102', 'GUI-103']; status msg: 'Checked out successfully.'; asset STATUS=NOT IMPLEMENTED (no approval status in this build)",
+      "result": "FAIL",
+      "severity": "High",
+      "screenshots": [
+        "testing/screenshots/CAMS-Test/GUI-15_pending_asset_checked_out.png"
+      ]
+    },
+    {
+      "id": "GUI-16",
+      "requirement": "R7",
+      "title": "Quantity never goes negative on check-out",
+      "steps": "Add GUI-104 leaving Quantity default; check it out",
+      "expected": "Refused, or quantity >= 0",
+      "actual": "NOT IMPLEMENTED: no quantity tracking in this build",
+      "result": "FAIL",
+      "severity": "High",
+      "screenshots": [
+        "testing/screenshots/CAMS-Test/GUI-16_zero_quantity_checkout.png"
+      ]
+    },
+    {
+      "id": "GUI-17",
+      "requirement": "R1,R5,R7",
+      "title": "Inventory Report shows and filters by funding source, warranty and quantity",
+      "steps": "Reports / Logs > Inventory Report",
+      "expected": "Columns + 'Filter by' options present",
+      "actual": "Missing columns: ['FUNDING_SOURCE', 'WARRANTY_INFO', 'QUANTITY']; missing filter options: ['Funding Source', 'Warranty Info', 'Quantity']",
+      "result": "FAIL",
+      "severity": "Medium",
+      "screenshots": [
+        "testing/screenshots/CAMS-Test/GUI-17_inventory_report.png"
+      ]
+    },
+    {
+      "id": "GUI-18",
+      "requirement": "R6",
+      "title": "Audit Log shows recorded actions and can be filtered by action",
+      "steps": "Reports > Audit Log; filter Action='checkout' (lower case)",
+      "expected": "Actions listed; filter is case-insensitive or a drop-down",
+      "actual": "Actions present: ['ADD_ASSET', 'CHECKOUT', 'MAINTENANCE', 'UPDATE_ASSET']; rows for 'checkout': 0 (filter needs exact upper-case code)",
+      "result": "FAIL",
+      "severity": "Low",
+      "screenshots": [
+        "testing/screenshots/CAMS-Test/GUI-18_audit_log.png"
+      ]
+    },
+    {
+      "id": "GUI-19",
+      "requirement": "R6,General",
+      "title": "Standard user cannot approve assets, manage users, or delete assets",
+      "steps": "Admin creates jdoe (standard); log in as jdoe",
+      "expected": "Approve hidden, Users disabled, Delete hidden",
+      "actual": "Approve visible=False; Users button=disabled; Delete Asset visible=1",
+      "result": "FAIL",
+      "severity": "High",
+      "screenshots": [
+        "testing/screenshots/CAMS-Test/GUI-19_standard_user_inventory.png"
+      ]
+    },
+    {
+      "id": "GUI-20",
+      "requirement": "R6",
+      "title": "Admin reviews and approves a pending asset",
+      "steps": "Select pending asset > Approve Asset",
+      "expected": "Review dialog, status Approved",
+      "actual": "No Approve Asset feature in this build",
+      "result": "FAIL",
+      "severity": "High",
+      "screenshots": [
+        "testing/screenshots/CAMS-Test/GUI-20_no_approve.png"
+      ]
+    },
+    {
+      "id": "GUI-23",
+      "requirement": "R2",
+      "title": "After viewing an asset's picture, Clear / Search / Save keep working (release notes: fixed)",
+      "steps": "Select an asset with a picture (preview shows); click Clear; select it again; click Search",
+      "expected": "Table refreshes, no errors",
+      "actual": "Errors raised: ['Search: image \"pyimage4\" doesn\\'t exist', 'TclError(\\'image \"pyimage4\" doesn\\\\\\'t exist\\')', 'TclError(\\'image \"pyimage4\" doesn\\\\\\'t exist\\')', 'TclError(\\'image \"pyimage4\" doesn\\\\\\'t exist\\')', 'TclError(\\'image \"pyimage4\" doesn\\\\\\'t exist\\')', 'TclError(\\'image \"pyimage4\" doesn\\\\\\'t exist\\')']",
+      "result": "FAIL",
+      "severity": "High",
+      "screenshots": [
+        "testing/screenshots/CAMS-Test/GUI-23a_picture_preview.png",
+        "testing/screenshots/CAMS-Test/GUI-23b_after_clear_and_search.png"
+      ]
+    },
+    {
+      "id": "GUI-21",
+      "requirement": "General/Security",
+      "title": "After lock-out an attacker cannot reset the admin password",
+      "steps": "Fail login 5x; Forgot Password: admin / admin@example.com (published in README) / new pw",
+      "expected": "Reset refused or requires verification",
+      "actual": "Locked out=True; admin password reset to attacker's value=True",
+      "result": "FAIL",
+      "severity": "Critical",
+      "screenshots": [
+        "testing/screenshots/CAMS-Test/GUI-21a_locked_out.png",
+        "testing/screenshots/CAMS-Test/GUI-21b_reset_admin_password.png"
+      ]
+    },
+    {
+      "id": "GUI-22",
+      "requirement": "General",
+      "title": "The only admin cannot delete their own account (and delete asks to confirm)",
+      "steps": "Users > select 'admin' > Delete",
+      "expected": "Refused / confirmation required",
+      "actual": "Confirmation asked=False; admin deleted=True; admins left=[]",
+      "result": "FAIL",
+      "severity": "High",
+      "screenshots": [
+        "testing/screenshots/CAMS-Test/GUI-22_admin_deleted_self.png"
+      ]
+    }
+  ]
+}
