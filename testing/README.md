@@ -44,4 +44,4 @@ To run only one build's service tests:
 CAMS_APP_DIR="cams 3" python -m unittest testing/test_requirements.py -v
 ```
 
-Screenshots are taken with ImageMagick `import`, which is Linux-only. On Windows the GUI tests still run and record results, but no screenshots are taken.
+Screenshots are taken with `screencapture` on macOS (give Terminal *Screen Recording* permission) and ImageMagick `import` on Linux. On Windows the GUI tests still run and record results, but no screenshots are taken.

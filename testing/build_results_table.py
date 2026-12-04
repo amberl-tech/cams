@@ -46,7 +46,7 @@ for tid in sorted(g["cams_3"], key=lambda x: int(x.split("-")[1])):
     for (slug, label), r in (((B[0]), a), ((B[1]), b)):
         if not r:
             continue
-        shots = " ".join(f"[{Path(s).stem}]({Path(s).relative_to('testing').as_posix()})" for s in r["screenshots"])
+        shots = " ".join(f"[{Path(s).stem}]({Path(s).relative_to('testing').as_posix()})" for s in r["screenshots"] if s.endswith(".png"))
         out.append(f"| {label} | {mark[r['result']]} | {esc(r['actual'])[:600]} | {shots} |")
     out.append("")
 (HERE / "TEST_RESULTS.md").write_text("\n".join(out))

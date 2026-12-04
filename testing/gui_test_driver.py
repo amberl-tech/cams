@@ -76,8 +76,17 @@ def pump(n=6):
 def shot(name):
     pump()
     path = SHOTS / f"{name}.png"
-    subprocess.run(["import", "-window", "root", str(path)], check=False)
-    return str(path.relative_to(REPO))
+    if sys.platform == "darwin":
+        cmd = ["screencapture", "-x", str(path)]          # built into macOS
+    elif sys.platform.startswith("linux"):
+        cmd = ["import", "-window", "root", str(path)]    # ImageMagick
+    else:
+        return "(no screenshot on this OS)"
+    try:
+        subprocess.run(cmd, check=False, timeout=20)
+    except (FileNotFoundError, subprocess.TimeoutExpired):
+        return "(screenshot tool not available)"
+    return str(path.relative_to(REPO)) if path.exists() else "(screenshot failed)"
 
 
 def walk(w):
