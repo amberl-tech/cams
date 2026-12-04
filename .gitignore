@@ -1,0 +1,3 @@
+__pycache__/
+*.pyc
+cams 3/tests/results.json
