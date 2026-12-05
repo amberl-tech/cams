@@ -14,6 +14,8 @@ The tests never touch the `cams.db` that ships with a build. Each build is copie
 
 ## Run it
 
+**Quickest on a Mac:** double-click **`Run CAMS Tests.command`** in the repository folder in Finder. It sets everything up on the first run, runs all the tests, and opens the results.
+
 Install the dependencies (CustomTkinter 5.2.2 is the version named in the CAMS README):
 
 ```bash
